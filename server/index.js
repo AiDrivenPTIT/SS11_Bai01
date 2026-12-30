@@ -38,6 +38,12 @@ const hasBookingStarted = (dateStr, startTimeStr, now = new Date()) => {
   return startAt.getTime() <= now.getTime();
 };
 
+const cancelByIds = (ids) => {
+  if (ids.length === 0) return;
+  const updateStmt = db.prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ?");
+  for (const id of ids) updateStmt.run(id);
+};
+
 const sendStatic = (response, filePath, headOnly) => {
   const ext = extname(filePath).toLowerCase();
   const contentType = MIME_TYPES[ext] || 'application/octet-stream';
@@ -217,16 +223,13 @@ createServer(async (request, response) => {
       if (candidates.length > 0 && cancelledIds.length === 0) {
         return send(response, 409, {error: 'Không thể hủy lịch đã bắt đầu hoặc đã qua'});
       }
-      if (cancelledIds.length > 0) {
-        const updateStmt = db.prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ?");
-        for (const id of cancelledIds) updateStmt.run(id);
-      }
+      cancelByIds(cancelledIds);
     } else {
       if (existing.status === 'booked') {
         if (hasBookingStarted(existing.date, existing.startTime, now)) {
           return send(response, 409, {error: 'Không thể hủy lịch đã bắt đầu hoặc đã qua'});
         }
-        db.prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ?").run(bookingId);
+        cancelByIds([bookingId]);
         cancelledIds = [bookingId];
       }
     }

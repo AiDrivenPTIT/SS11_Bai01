@@ -1,0 +1,17 @@
+=== RED (commit 6dc9fda) ===
+ℹ tests 11
+ℹ pass 9
+ℹ fail 2
+- tiêu chí 2: AssertionError: 200 !== 409
+- tiêu chí 3: AssertionError: 'cancelled' !== 'booked'
+
+=== GREEN (commit 39c94b9) ===
+ℹ tests 11
+ℹ pass 11
+ℹ fail 0
+git diff --stat: server/index.js | 32 ++++++++++++++++++++++++-------- (1 file changed)
+
+=== REFACTOR ===
+ℹ tests 11
+ℹ pass 11
+ℹ fail 0
